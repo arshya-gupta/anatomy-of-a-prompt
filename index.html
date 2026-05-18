@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anatomy of a Prompt</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="nav">
+    <span class="nav-logo">anatomy of a prompt</span>
+    <span class="nav-credit">arshya gupta</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">an interactive explainer</p>
+      <h1 class="hero-title">
+        <span class="line">What happens</span>
+        <span class="line">between you</span>
+        <span class="line accent">and the model?</span>
+      </h1>
+      <p class="hero-sub">Every prompt you send triggers a cascade of mathematical transformations. Scroll to trace the journey — from raw text to generated response.</p>
+      <div class="scroll-cue">
+        <span>scroll to begin</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-input">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">01</p>
+        <h2 class="stage-title">Input</h2>
+        <p class="stage-desc">You type a sentence. To you, it carries intent, tone, history. To the model, it arrives as a flat string — a sequence of characters with no inherent meaning. The transformation begins here.</p>
+      </div>
+      <div class="stage-right">
+        <div class="prompt-box">
+          <p class="prompt-label">raw input</p>
+          <p class="prompt-text" id="prompt-text"></p>
+          <span class="cursor-blink" id="input-cursor">|</span>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-val" id="char-count">0</span><span class="stat-label">characters</span></div>
+          <div class="stat"><span class="stat-val" id="byte-count">0</span><span class="stat-label">bytes</span></div>
+          <div class="stat"><span class="stat-val">UTF-8</span><span class="stat-label">encoding</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-tokenize">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">02</p>
+        <h2 class="stage-title">Tokenization</h2>
+        <p class="stage-desc">The model doesn't read words — it reads tokens. A tokenizer (BPE or similar) splits your text into subword units. Each token maps to a unique integer ID that the model can process numerically.</p>
+        <p class="stage-desc" style="margin-top:1rem;">Common words become single tokens. Rare words fragment. The boundary between language and math lives here.</p>
+      </div>
+      <div class="stage-right">
+        <div class="token-display" id="token-display"></div>
+        <div class="token-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>function word</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#34d399"></span>content word</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#fb923c"></span>punctuation</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-embed">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">03</p>
+        <h2 class="stage-title">Embedding</h2>
+        <p class="stage-desc">Each token ID is looked up in an embedding table — a matrix of learned vectors. The result is a high-dimensional point in semantic space. Words with related meanings cluster nearby. Context doesn't exist yet.</p>
+        <p class="stage-desc" style="margin-top:1rem;">"King" − "Man" + "Woman" ≈ "Queen". The geometry encodes meaning.</p>
+      </div>
+      <div class="stage-right">
+        <div class="embed-vis" id="embed-vis">
+          <canvas id="embed-canvas" width="420" height="320"></canvas>
+          <p class="embed-caption">semantic space — each point is a token embedding</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-attention">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">04</p>
+        <h2 class="stage-title">Attention</h2>
+        <p class="stage-desc">Self-attention lets every token look at every other token and decide how much to focus on it. This is how the model resolves ambiguity — "it" refers to what? Attention answers that.</p>
+        <p class="stage-desc" style="margin-top:1rem;">Hover any token to see its attention pattern across the sequence.</p>
+      </div>
+      <div class="stage-right">
+        <div class="attn-wrapper" id="attn-wrapper">
+          <div class="attn-tokens" id="attn-tokens"></div>
+          <div class="attn-matrix" id="attn-matrix"></div>
+          <div class="attn-axis" id="attn-axis"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-layers">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">05</p>
+        <h2 class="stage-title">Layers</h2>
+        <p class="stage-desc">Transformers stack dozens to hundreds of identical layers. Each layer refines the representation of every token — attending, projecting, normalizing, repeating. Drag to explore what each depth understands.</p>
+      </div>
+      <div class="stage-right">
+        <div class="layers-scrubber">
+          <div class="scrubber-track">
+            <input type="range" min="1" max="96" value="1" id="depth-slider" class="depth-input" />
+          </div>
+          <div class="scrubber-labels">
+            <span>layer 1</span>
+            <span>layer 96</span>
+          </div>
+        </div>
+        <div class="layer-insight" id="layer-insight">
+          <p class="insight-depth" id="insight-depth">layer 1 / 96</p>
+          <p class="insight-label" id="insight-label">Token boundaries</p>
+          <p class="insight-text" id="insight-text">The model is learning where one unit ends and another begins. Syntax is beginning to emerge from raw signal.</p>
+          <div class="layer-bars" id="layer-bars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage-output">
+    <div class="stage-inner">
+      <div class="stage-left">
+        <p class="stage-num">06</p>
+        <h2 class="stage-title">Output</h2>
+        <p class="stage-desc">The final layer projects to a vocabulary distribution — a probability score for every possible next token. The model samples from the top candidates, appends that token, and repeats the entire process until done.</p>
+        <p class="stage-desc" style="margin-top:1rem;">One token at a time. Thousands of times per second.</p>
+      </div>
+      <div class="stage-right">
+        <div class="output-probs" id="output-probs"></div>
+        <div class="output-stream">
+          <p class="output-label">generated response</p>
+          <p class="output-text" id="output-text"><span class="cursor-blink">|</span></p>
+        </div>
+        <button class="replay-btn" id="replay-btn">replay ↺</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="outro">
+    <div class="outro-inner">
+      <p class="outro-eyebrow">end of sequence</p>
+      <h2 class="outro-title">Language is math,<br>until it isn't.</h2>
+      <p class="outro-sub">Every response you've read was assembled one token at a time by a system that has never experienced anything — yet somehow learned to sound like it has.</p>
+      <a class="outro-link" href="https://arshyagupta.cargo.site" target="_blank">view portfolio →</a>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
